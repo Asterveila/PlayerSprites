@@ -209,14 +209,7 @@ class $modify(PSPlayerObject, PlayerObject) {
 			sprite->getSprite()->setVisible(false);
 		}
 
-		if (sprite->currentLockRotation()) {
-			this->setRotation(0.f);
-
-			bool flipped = !(m_isRobot || m_isSpider || m_isShip || m_isBird) && (m_isUpsideDown != m_isSideways);
-			sprite->setFlipped(flipped);
-		} else {
-			sprite->setFlipped(false);
-		}
+		this->applyLockRotation(sprite);
 
 		bool showVanilla = !sprite->isPlaying() || sprite->currentKeepPlayer();
 		bool keepRider = sprite->isPlaying() && sprite->currentKeepRider();
@@ -320,6 +313,17 @@ class $modify(PSPlayerObject, PlayerObject) {
 		return m_fields->modSprite;
 	}
 
+	void applyLockRotation(PlayerSprite* sprite) {
+		if (sprite->currentLockRotation()) {
+			this->setRotation(0.f);
+
+			bool flipped = !(m_isRobot || m_isSpider || m_isShip || m_isBird) && (m_isUpsideDown != m_isSideways);
+			sprite->setFlipped(flipped);
+		} else {
+			sprite->setFlipped(false);
+		}
+	}
+
 	void playerDestroyed(bool noEffects) {
 		auto gamemode = currentGamemodeName(this);
 		auto* pack = activePackFor(m_isPlatformer, gamemode);
@@ -338,11 +342,14 @@ class $modify(PSPlayerObject, PlayerObject) {
 
 		if (auto* anim = findEnabledEvent(*pack, gamemode, "Mod:RetroDeath")) {
 			sprite->triggerAnim(*pack, *anim, gamemode, anim->id, true);
+			this->applyLockRotation(sprite);
 			sprite->playRetroDeathAction();
 		} else if (auto* anim = findEnabledEvent(*pack, gamemode, "Mod:StaticDeath")) {
 			sprite->triggerAnim(*pack, *anim, gamemode, anim->id, true);
+			this->applyLockRotation(sprite);
 		} else if (auto* anim = findEnabledEvent(*pack, gamemode, "Mod:StaticDeathDisappear")) {
 			sprite->triggerAnim(*pack, *anim, gamemode, anim->id, true);
+			this->applyLockRotation(sprite);
 		}
 	}
 
