@@ -1,3 +1,6 @@
+# v1.1.4
+- <cj>Fixed</c> issues with lockRotation not working properly on Death animations.
+
 # v1.1.3
 - <cj>Fixed</c> Taunts not being able to run (at all, ever) due to the previous crash fix. #oops
 
